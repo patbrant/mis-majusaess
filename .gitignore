@@ -6,3 +6,16 @@ dist/
 apps/client/android/
 apps/client/ios/
 .DS_Store
+
+# Secrets und Backups
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+id_ed25519*
+age-key*
+*.age
+*.dump
