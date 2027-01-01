@@ -1,0 +1,35 @@
+# Wird von Coolify verwendet. APP_NAME unterscheidet die Apps, IMAGE_TAG die Version.
+services:
+  app:
+    image: ghcr.io/${GITHUB_USER:?}/${APP_NAME:?}:${IMAGE_TAG:?}
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:?}@db:5432/app
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: ["db-data:/var/lib/postgresql/data"]
+    labels:
+      - "infra.backup=${BACKUP:-false}"
+      - "infra.app=${APP_NAME:?}"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+volumes:
+  db-data:

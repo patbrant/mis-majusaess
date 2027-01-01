@@ -1,0 +1,16 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/Zurich",
+  "minimumReleaseAge": "7 days",
+  "platformAutomerge": false,
+  "packageRules": [
+    { "matchUpdateTypes": ["minor", "patch"], "matchCurrentVersion": "!/^0/", "automerge": true },
+    {
+      "matchPackageNames": ["expo", "expo-*", "@expo/*", "react", "react-dom", "@types/react", "react-native", "react-native-*"],
+      "groupName": "expo-sdk", "automerge": false, "dependencyDashboardApproval": true
+    },
+    { "matchPackageNames": ["better-auth", "@better-auth/*"], "groupName": "better-auth", "automerge": false },
+    { "matchPackageNames": ["postgres"], "matchUpdateTypes": ["major"], "enabled": false }
+  ]
+}
